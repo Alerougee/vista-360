@@ -48,7 +48,7 @@ async function chiavi(pw){
 }
 // file: iv (16) + firma (32) + dati cifrati; la firma copre nome, iv e dati
 async function apri(nome, k){
-  const r = await fetch(nome + '?v=' + encodeURIComponent(SALE.slice(0, 12)));
+  const r = await fetch(nome + '?v=' + (/^[at]/.test(nome) ? '20261228222124' : encodeURIComponent(SALE.slice(0, 12))));
   if (!r.ok) throw new Error('rete');
   const d = new Uint8Array(await r.arrayBuffer()), iv = d.subarray(0, 16), dati = d.subarray(48), n = enc.encode(nome);
   const m = new Uint8Array(n.length + 16 + dati.length); m.set(n); m.set(iv, n.length); m.set(dati, n.length + 16);
