@@ -48,7 +48,7 @@ async function chiavi(pw){
 }
 // file: iv (16) + firma (32) + dati cifrati; la firma copre nome, iv e dati
 async function apri(nome, k){
-  const r = await fetch(nome + '?v=' + (/^[at]/.test(nome) ? '20261228222124' : encodeURIComponent(SALE.slice(0, 12))));
+  const r = await fetch(nome + '?v=' + (/^[atdm]/.test(nome) ? '20261229044047' : encodeURIComponent(SALE.slice(0, 12))));
   if (!r.ok) throw new Error('rete');
   const d = new Uint8Array(await r.arrayBuffer()), iv = d.subarray(0, 16), dati = d.subarray(48), n = enc.encode(nome);
   const m = new Uint8Array(n.length + 16 + dati.length); m.set(n); m.set(iv, n.length); m.set(dati, n.length + 16);
@@ -60,9 +60,10 @@ el('f').onsubmit = async e => {
   try {
     const k = await chiavi(el('pw').value), pagina = new TextDecoder().decode(await apri('a.bin', k)), pronte = new Map();
     window.__foto = nome => {
-      if (!pronte.has(nome)) { const p = apri(nome, k).then(b => URL.createObjectURL(new Blob([b], {type:'image/jpeg'}))); p.catch(() => pronte.delete(nome)); pronte.set(nome, p); }
+      if (!pronte.has(nome)) { const p = apri(nome, k).then(b => URL.createObjectURL(new Blob([b], {type: new Uint8Array(b, 0, 1)[0] === 0x52 ? 'image/webp' : 'image/jpeg'}))); p.catch(() => pronte.delete(nome)); pronte.set(nome, p); }
       return pronte.get(nome);
     };
+    window.__pacco = nome => apri(nome, k);
     window.__tour = () => apri('t.bin', k).then(b => URL.createObjectURL(new Blob([b], {type:'text/html;charset=utf-8'})));
     document.open(); document.write(pagina); document.close();
   } catch (x) {
